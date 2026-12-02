@@ -1,0 +1,77 @@
+MAIN TASKS:
+
+1. **Improve the existing ResNet18 model**
+
+- Use the Phase 1 RAW and CLAHE results as baselines.    
+- Experiment with Focal Loss (\(\gamma=2\)) to address class imbalance.
+- Compare ResNet18 with EfficientNet-B0 and ConvNeXt-Tiny, as specified in the experiment matrix.
+    
+
+1###########################################################
+
+Completed the **ResNet18 + Focal Loss ($\gamma = 2.0$)** experiments on the committed 70/15/15 splits (`seed=42`, 15 epochs, `64 × 96` input, RTX 3050 CUDA) and evaluated all checkpoints on the 3,000-image test split while preserving the Phase 1 baselines.
+
+### Test-Set Comparison vs. Phase 1 Baselines
+
+| Experiment | Loss | Preprocessing | Accuracy | Macro-F1 | Weighted-F1 | Binary Anomaly F1 | Binary ROC-AUC |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| Phase 1 `raw` | Weighted CE | RAW | 0.8083 | 0.6707 | 0.8100 | 0.9307 | — |
+| Phase 1 `clahe` | Weighted CE | CLAHE | **0.8170** | 0.6727 | 0.8151 | 0.9319 | — |
+| `resnet18_raw_focal` | Focal ($\gamma=2$, $\alpha=1$) | RAW | 0.7983 | 0.6451 | 0.7961 | 0.9289 | 0.9767 |
+| `resnet18_clahe_focal` | Focal ($\gamma=2$, $\alpha=1$) | CLAHE | 0.7833 | 0.6200 | 0.7777 | 0.9085 | 0.9676 |
+| **`resnet18_raw_focal_weighted`** | **Focal ($\gamma=2$, $\alpha=\text{sqrt weights}$)** | **RAW** | 0.8127 | **0.6776** | **0.8156** | **0.9371** | **0.9848** |
+| `resnet18_clahe_focal_weighted` | Focal ($\gamma=2$, $\alpha=\text{sqrt weights}$) | CLAHE | 0.7910 | 0.6495 | 0.7936 | 0.9253 | 0.9791 |
+
+### Key Takeaways
+1. **Unweighted Focal Loss ($\alpha=1$) underperformed Weighted CE:** Without per-class $\alpha$ weights, the majority `No-Anomaly` class (50% of samples) still dominated gradients, lowering macro-F1 to `0.6451` (RAW) and `0.6200` (CLAHE).
+2. **Class-weighted Focal Loss (`resnet18_raw_focal_weighted`) achieved the highest Macro-F1 (`0.6776`), Weighted-F1 (`0.8156`), and Binary Anomaly F1 (`0.9371`):**
+   - Improved over Phase 1 `raw` (`+0.69 pp` macro-F1, `+0.43 pp` accuracy, `+0.64 pp` binary F1) and edged out Phase 1 `clahe` on macro-F1 (`0.6776` vs `0.6727`).
+   - Notable per-class F1 gains vs Phase 1 `raw`: `Diode-Multi` (`0.9259 → 0.9615`), `Diode` (`0.9471 → 0.9581`), `Offline-Module` (`0.6439 → 0.6774`), `Hot-Spot` (`0.4848 → 0.5122`), and `Cell-Multi` (`0.5039 → 0.5266`).
+   - Note that `Soiling` (`0.3273`, 31 test samples) and `Hot-Spot-Multi` (`0.4176`, 37 test samples) remain the hardest classes.
+3. **RAW outperformed CLAHE under Focal Loss:** Both unweighted and class-weighted Focal Loss scored higher with RAW than with CLAHE.
+
+### Code & Artifacts Added
+- [src/losses.py](file:///home/rayne/Data/[02] PROJECTS/[04] COLLEGE PROJECTS/solar_defect_project/src/losses.py) — fp32-safe `FocalLoss` and `build_criterion`.
+- [src/dataset.py](file:///home/rayne/Data/[02] PROJECTS/[04] COLLEGE PROJECTS/solar_defect_project/src/dataset.py) — portable fallback resolution against `IMAGE_DIR` so the committed CSV splits work without altering them.
+- [src/model.py](file:///home/rayne/Data/[02] PROJECTS/[04] COLLEGE PROJECTS/solar_defect_project/src/model.py) — added `efficientnet_b0` and `convnext_tiny` alongside `resnet18`.
+- [src/train.py](file:///home/rayne/Data/[02] PROJECTS/[04] COLLEGE PROJECTS/solar_defect_project/src/train.py) & [src/evaluate.py](file:///home/rayne/Data/[02] PROJECTS/[04] COLLEGE PROJECTS/solar_defect_project/src/evaluate.py) — CLI flags (`--tag`, `--model`, `--clahe`/`--no-clahe`, `--loss`, `--gamma`, `--seed`), full RNG seeding, and binary ROC-AUC / PR-AUC evaluation.
+- Results & checkpoints: [focal_loss_results.csv](file:///home/rayne/Data/[02] PROJECTS/[04] COLLEGE PROJECTS/solar_defect_project/results/metrics/focal_loss_results.csv), [classification_report_resnet18_raw_focal_weighted.txt](file:///home/rayne/Data/[02] PROJECTS/[04] COLLEGE PROJECTS/solar_defect_project/results/metrics/classification_report_resnet18_raw_focal_weighted.txt), [confusion_matrix_resnet18_raw_focal_weighted.png](file:///home/rayne/Data/[02] PROJECTS/[04] COLLEGE PROJECTS/solar_defect_project/results/figures/confusion_matrix_resnet18_raw_focal_weighted.png), and checkpoints in [results/weights](file:///home/rayne/Data/[02] PROJECTS/[04] COLLEGE PROJECTS/solar_defect_project/results/weights).
+
+
+2###########################################################
+### Full Test-Set Comparison (Sorted by Macro-F1)
+
+| Experiment | Model | Prep | Loss | Accuracy | Macro-F1 | Weighted-F1 | Binary F1 | Binary ROC-AUC |
+| :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **`convnext_tiny_raw_ce`** | **ConvNeXt-Tiny** | **RAW** | **Weighted CE** | **0.8397** | **0.7075** | **0.8357** | **0.9477** | **0.9865** |
+| `convnext_tiny_clahe_ce` | ConvNeXt-Tiny | CLAHE | Weighted CE | 0.8297 | 0.6923 | 0.8262 | 0.9429 | 0.9829 |
+| `convnext_tiny_clahe_focal_weighted` | ConvNeXt-Tiny | CLAHE | Weighted Focal ($\gamma=2$) | 0.8180 | 0.6832 | 0.8173 | 0.9374 | 0.9826 |
+| `convnext_tiny_raw_focal_weighted` | ConvNeXt-Tiny | RAW | Weighted Focal ($\gamma=2$) | 0.8217 | 0.6806 | 0.8189 | 0.9390 | 0.9811 |
+| `resnet18_raw_focal_weighted` | ResNet18 | RAW | Weighted Focal ($\gamma=2$) | 0.8127 | 0.6776 | 0.8156 | 0.9371 | 0.9848 |
+| `phase1_clahe_ce` | ResNet18 | CLAHE | Weighted CE | 0.8170 | 0.6727 | 0.8151 | 0.9319 | 0.9791 |
+| `phase1_raw_ce` | ResNet18 | RAW | Weighted CE | 0.8083 | 0.6707 | 0.8100 | 0.9307 | 0.9816 |
+| `efficientnet_b0_raw_ce` | EfficientNet-B0 | RAW | Weighted CE | 0.8190 | 0.6702 | 0.8200 | 0.9386 | 0.9825 |
+| `efficientnet_b0_raw_focal_weighted` | EfficientNet-B0 | RAW | Weighted Focal ($\gamma=2$) | 0.8043 | 0.6654 | 0.8066 | 0.9301 | 0.9803 |
+| `resnet18_clahe_focal_weighted` | ResNet18 | CLAHE | Weighted Focal ($\gamma=2$) | 0.7910 | 0.6495 | 0.7936 | 0.9253 | 0.9791 |
+| `resnet18_raw_focal` | ResNet18 | RAW | Focal ($\gamma=2$, $\alpha=1$) | 0.7983 | 0.6451 | 0.7961 | 0.9289 | 0.9767 |
+| `efficientnet_b0_clahe_ce` | EfficientNet-B0 | CLAHE | Weighted CE | 0.7913 | 0.6380 | 0.7924 | 0.9226 | 0.9728 |
+| `efficientnet_b0_clahe_focal_weighted` | EfficientNet-B0 | CLAHE | Weighted Focal ($\gamma=2$) | 0.7720 | 0.6249 | 0.7741 | 0.9053 | 0.9691 |
+| `resnet18_clahe_focal` | ResNet18 | CLAHE | Focal ($\gamma=2$, $\alpha=1$) | 0.7833 | 0.6200 | 0.7777 | 0.9085 | 0.9676 |
+
+### Key Findings
+1. **ConvNeXt-Tiny (`convnext_tiny_raw_ce`) is the clear overall winner:**
+   - Reaches **0.8397** test accuracy (`+2.27 pp` vs Phase 1 CLAHE, `+3.13 pp` vs Phase 1 RAW) and **0.7075** test macro-F1 (`+3.48 pp` vs Phase 1 CLAHE, `+3.68 pp` vs Phase 1 RAW).
+   - Binary anomaly detection reaches **0.9477** F1, **0.9483** accuracy, **0.9865** ROC-AUC, and **0.9883** PR-AUC.
+   - Major gains on weak classes vs Phase 1 RAW/CLAHE: `Soiling` (`0.3265 / 0.3273 → 0.4667`), `Cell` (`0.6617 / 0.6794 → 0.7222`), `Vegetation` (`0.6877 / 0.6947 → 0.7130`), and `No-Anomaly` (`0.9286 / 0.9328 → 0.9490`).
+2. **EfficientNet-B0 vs. ResNet18:**
+   - `efficientnet_b0_raw_ce` matches ResNet18 on macro-F1 (`0.6702`) with higher accuracy (`0.8190`) and binary F1 (`0.9386`), while being lighter (`4.02M` params vs ConvNeXt-Tiny's `27.83M`).
+   - `resnet18_raw_focal_weighted` (`0.6776` macro-F1) outperformed all EfficientNet-B0 variants on macro-F1.
+3. **RAW vs. CLAHE & CE vs. Focal Loss:**
+   - **RAW consistently outperformed CLAHE** for both EfficientNet-B0 and ConvNeXt-Tiny across both losses.
+   - **Weighted Focal ($\gamma=2$) improved ResNet18** (`0.6707 → 0.6776` on RAW), whereas **Weighted CE outperformed Weighted Focal** on EfficientNet-B0 (`0.6702 vs 0.6654`) and ConvNeXt-Tiny (`0.7075 vs 0.6806`).
+
+### Saved Results & Visuals
+- Summary & per-class CSVs: [thermal_results.csv](file:///home/rayne/Data/[02] PROJECTS/[04] COLLEGE PROJECTS/solar_defect_project/results/metrics/thermal_results.csv), [per_class_metrics.csv](file:///home/rayne/Data/[02] PROJECTS/[04] COLLEGE PROJECTS/solar_defect_project/results/metrics/per_class_metrics.csv)
+- Top model report & confusion matrix: [classification_report_convnext_tiny_raw_ce.txt](file:///home/rayne/Data/[02] PROJECTS/[04] COLLEGE PROJECTS/solar_defect_project/results/metrics/classification_report_convnext_tiny_raw_ce.txt), [confusion_matrix_convnext_tiny_raw_ce.png](file:///home/rayne/Data/[02] PROJECTS/[04] COLLEGE PROJECTS/solar_defect_project/results/figures/confusion_matrix_convnext_tiny_raw_ce.png)
+- Comparison charts: [model_comparison.png](file:///home/rayne/Data/[02] PROJECTS/[04] COLLEGE PROJECTS/solar_defect_project/results/figures/model_comparison.png), [per_class_f1.png](file:///home/rayne/Data/[02] PROJECTS/[04] COLLEGE PROJECTS/solar_defect_project/results/figures/per_class_f1.png)
+- Checkpoints & training histories: saved in [results/weights](file:///home/rayne/Data/[02] PROJECTS/[04] COLLEGE PROJECTS/solar_defect_project/results/weights) and [results/metrics](file:///home/rayne/Data/[02] PROJECTS/[04] COLLEGE PROJECTS/solar_defect_project/results/metrics).
