@@ -1,0 +1,160 @@
+I recommend preparing the following **final submission documentation package**. I've prioritised graphs, visual evidence and reproducible results, following the project reference (especially Sections 18–22 and the report outline on page 33).
+
+# **Final project documentation checklist**
+
+## **1. Graphs and visualisations&#x20;**
+
+High priority
+
+These are particularly important for your presentation and final report.
+
+| Figure                     | What it should show                                        |
+| -------------------------- | ---------------------------------------------------------- |
+| Dataset class distribution | Number of images in all 12 thermal classes                 |
+| Sample image grid          | Representative thermal images from every class             |
+| CLAHE comparison           | Original vs CLAHE-preprocessed images                      |
+| Training loss curves       | Training and validation loss per epoch                     |
+| Validation macro-F1        | Macro-F1 across epochs                                     |
+| Confusion matrices         | RAW and CLAHE test predictions                             |
+| Per-class F1 chart         | Performance across all 12 defect classes                   |
+| Model comparison           | RAW vs CLAHE performance                                   |
+| Energy-loss chart          | Estimated monthly kWh loss by defect                       |
+| Financial-loss chart       | Estimated INR loss by defect                               |
+| Grad-CAM visualisations    | Correct and incorrect predictions with heatmaps            |
+| RGB segmentation overlays  | Original images with predicted masks                       |
+| Sensitivity analysis       | How maintenance rankings change when assumptions vary      |
+| Confidence/review curve    | Accuracy versus percentage of images automatically handled |
+| Edge benchmark chart       | Latency and model size across precision formats            |
+
+Only include figures for components actually implemented. Do not fabricate results for unfinished components.
+
+## **2. Metrics and numerical results**
+
+Maintain these in CSV or XLSX format, not just screenshots.
+
+| File                        | Contents                                                    |
+| --------------------------- | ----------------------------------------------------------- |
+| `thermal_results.csv`       | Accuracy, macro-F1, weighted-F1, anomaly F1                 |
+| `per_class_metrics.csv`     | Precision, recall, F1 and support for each class            |
+| `ablation_results.csv`      | RAW vs CLAHE comparison                                     |
+| `training_history.csv`      | Epoch, training loss, validation loss, validation macro-F1  |
+| `rgb_metrics.csv`           | Mask mAP\@0.5, mAP\@0.5:0.95, per-class AP                  |
+| `cross_dataset_results.csv` | Precision, recall, F1 and performance drop                  |
+| `edge_benchmark.csv`        | Model size, latency, FPS, memory and accuracy               |
+| `energy_loss_estimates.csv` | Defect class, kWh/month, INR/month                          |
+| `loss_assumptions.csv`      | Loss fraction, lower/upper values and supporting references |
+| `sensitivity_results.csv`   | Kendall tau and top-three ranking stability                 |
+
+## **3. Important pictures and screenshots**
+
+Must-have visual evidence
+
+[PV-Thermografie: So bleiben PV-Anlagen sicher und wirtschaftlich | Haustec](https://images.openai.com/static-rsc-4/9un0u6TOEsskfx2qsYofTg9FS6mznoGeShDEowZZBFo2N8Y8hHIiQ0zCNsvWOeyGZ7pX4yHcF3uDOkcLfbKO_L3LzuMpNvJB7pIgscLoWV3ES3XUFseXOTV6ckCscQ6AgISL8WKWjTTjn5QU4SSFksamZ7MQ-kPfPqSz0GDhQm8?purpose=inline)
+
+**Thermal dataset examples**
+
+Show different defect classes.
+
+[(PDF) Using UAV to Detect Solar Module Fault Conditions of a Solar Power Farm with IR and Visual Image Analysis](https://images.openai.com/static-rsc-4/rSsUu3vXw0uVdRZgilFDHK__ahI9i_7EMS_0BkZFkckAdpC4G-LcjvoZCcfWXyNu3Q-37ATZngnlLRJnuE07FXqhylkAq-Ekp_8jtWpqY-qY_VOw8jUOnQCZ1xOKhLFEORgB6DjugUhwOjNz8c44PuTokOvaxyOaZ-SqhfKg0wM?purpose=inline)
+
+**Preprocessing**
+
+Original and enhanced images side by side.
+
+[Diving into CIFAR-10: Image Classification with BasicCNN and ResNet18 | by Chema Trejo | Medium](https://images.openai.com/static-rsc-4/rgsd-iTmvmmI5bcsNet9lKYCWLxurcwWrsOd7FdblSluyo_tKA0IQJzmCNhTMBdHX82oo8CLotjZR2U2xtY41ubbaxwHysZzsnhWfg0IN_p0X_mY3MMT_faIaLcZm8dPQdBFT1umxK7oS7P3qyJbgvjNxWMhN3myWnR7Is-Uo6g?purpose=inline)
+
+**Model evaluation**
+
+Confusion matrix and prediction examples.
+
+[Explainable AI and echo state networks calibrate trust in human machine interaction | Scientific Reports](https://images.openai.com/static-rsc-4/Uyekkmh0iDbflYnbsTDXDwJeVqW856VIpv_jleACnDXn0rgSTgb7EZjcDKVx-oKXqCVtHVjYtzIszx26pChCFclJaRWUX-KvEw2nBHt4hIBsAb8K88OnMverfRJJL1ac-9-qDlZQs6d0wwjjZn7ZWPx1GpfR2eR4w0Vq0M-IGik?purpose=inline)
+
+**Model explainability**
+
+Heatmaps showing model attention.
+
+[Solar Panel Surface Defect and Dust Detection: Deep Learning Approach](https://images.openai.com/static-rsc-4/MPThAfBoRhP9H4JS4IB7E9wsZp56duGduQl87RBPHvJb1PSIoDECHDzPrLUsVX-s1hZ1bSRnOraU_AXKmYD8VvHgZGa8Kw2pFoXcE85ef3DJjZ4EvK8bzml39_0qesi0__DF5naDzXnSsZLVMC51VPMQrZGwj1ns0pmLRNNe7C0?purpose=inline)
+
+**RGB segmentation**
+
+Predicted defect masks on original images.
+
+[Thermography Drone Inspection Software for Solar - Sitemark](https://images.openai.com/static-rsc-4/HLqZK6hbXd4raEB5DvxSHYr8X_v9Zta8E3jEO8XhF7Yv74c_NOkSgksd6YpOCM9vPZ3LP84aLkkIyUAmzbt9NUF5ZANbzNyV2yokhXr8wltv2mJbWJW8BBZ70dkOwf58qtryf2np19Ybr7Udkg2olhhJDU73gVmf0t5s4G5-tuA?purpose=inline)
+
+**Final application**
+
+Dashboard, uploaded image, results and report.
+
+Also capture actual screenshots of:
+
+- Dataset directory and metadata verification.
+- Training running and completed results.
+- Evaluation terminal output.
+- GitHub repository and project structure.
+- API response and dashboard workflow.
+- Generated PDF inspection report.
+
+Use your actual project outputs for submission, not the illustrative images above.
+
+## **4. Technical documentation**
+
+Prepare these documents:
+
+1. **README.md** – Project overview, installation, dataset setup, execution commands and results.
+2. **Final project report (PDF)** – Complete research and implementation documentation.
+3. **Architecture diagram** – Thermal and RGB streams, loss engine, API and dashboard.
+4. **Methodology document** – Dataset, preprocessing, model architecture, hyperparameters and training procedure.
+5. **Dataset documentation** – Sources, class distribution, splits and limitations.
+6. **Experiment log** – Experiment ID, configuration, random seed, metrics and checkpoint.
+7. **Limitations document** – Assumptions, unimplemented features and known failure cases.
+8. **References/Bibliography** – Research papers, datasets and technical sources.
+9. **Environment documentation** – Python version, libraries, GPU and reproducibility instructions.
+
+## **5. Final submission package**
+
+Organise everything approximately like this:
+
+```
+Final_Submission/
+├── README.md
+├── Final_Report.pdf
+├── Presentation.pptx
+├── Documentation/
+│   ├── Methodology.pdf
+│   ├── Dataset_Documentation.pdf
+│   ├── Experiment_Log.xlsx
+│   └── References.pdf
+├── Results/
+│   ├── metrics/
+│   ├── tables/
+│   └── figures/
+├── Screenshots/
+│   ├── Dataset/
+│   ├── Training/
+│   ├── Evaluation/
+│   └── Application/
+├── Models/
+│   └── trained_weights/
+└── Source_Code/
+```
+
+## **6. Final report chapter structure**
+
+Follow the project reference's page 33 outline:
+
+1. Abstract
+2. Introduction
+3. Literature Review
+4. Dataset Description
+5. Methodology
+6. Implementation
+7. Results and Discussion
+8. System Demonstration
+9. Limitations
+10. Conclusion and Future Work
+11. References
+12. Appendix – Code, configurations and additional results
+
+**My recommendation:** Start collecting and saving every graph, metric, screenshot and experiment configuration as soon as it is generated. Do not wait until the final week to recreate them.
+
+Your existing Phase 1 outputs already cover several important items: class distribution, sample images, CLAHE comparison, training curves, confusion matrices, classification reports and energy-loss estimates.
