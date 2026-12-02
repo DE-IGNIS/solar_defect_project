@@ -88,3 +88,9 @@ data/thermal/*
 # Temporary files
 *.log
 .ipynb_checkpoints/
+
+# Large ConvNeXt model weights (stored locally)
+results/weights/thermal_convnext_tiny_raw_focal_weighted.pth
+results/weights/thermal_convnext_tiny_raw_ce.pth
+results/weights/thermal_convnext_tiny_clahe_focal_weighted.pth
+results/weights/thermal_convnext_tiny_clahe_ce.pth
